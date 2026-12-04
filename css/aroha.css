@@ -1,0 +1,294 @@
+/* ==========================================================
+   Aroha Group page — pages/aroha.html
+   ========================================================== */
+
+/* ---------- Folder sheets ---------- */
+.ar-page > section { padding-block: clamp(72px, 11vw, 140px); }
+main > .ar-hero     { --sheet: #c985dd; --deep: #4b1766; --e1: #f252b0; --e2: #9ed0e6; }
+main > .ar-gallery  { --sheet: #7cc0d2; --deep: #0e4a5b; --e1: #c985dd; --e2: #a3d56b; }
+main > .ar-overview { --sheet: #fdb8a8; --deep: #8a2f12; --e1: #f252b0; --e2: #6bb5c9; }
+
+.ar-page .eyebrow {
+  background: #fff; color: var(--ink);
+  padding: 6px 16px; border-radius: 6px;
+  box-shadow: 0 2px 0 rgba(22,20,46,0.12);
+}
+.ar-page h1 em, .ar-page h2 em { color: var(--deep); font-style: normal; }
+
+/* ---------- Hero ---------- */
+.ar-hero h1 { font-size: clamp(2.8rem, 7.5vw, 6rem); font-weight: 800; letter-spacing: -0.045em; }
+.ar-hero > p:not(.eyebrow) { max-width: 54ch; margin-top: 24px; font-size: 1.2rem; color: rgba(22,20,46,0.78); }
+.ar-hero .tags { margin-top: 30px; }
+.ar-hero .tags span { background: #fff; }
+
+/* ---------- Gallery ---------- */
+.ar-heading { display: grid; gap: 14px; justify-items: start; margin-bottom: 40px; }
+.ar-heading > p:not(.eyebrow) { max-width: 54ch; color: rgba(22,20,46,0.78); }
+
+/* bento board: one large feature + four tiles = 4 x 2 */
+.ar-grid {
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  grid-auto-rows: clamp(170px, 19vw, 250px); gap: 14px;
+  padding: 18px; background: var(--paper);
+  border-radius: 6px 28px 24px 24px;
+  box-shadow: 0 26px 40px -28px rgba(22,20,46,0.6);
+}
+.ar-shot {
+  position: relative; display: block; box-sizing: border-box;
+  width: 100%; height: 100%; margin: 0; padding: 6px;
+  background: #fff; border: 0; border-radius: 16px;
+  box-shadow: 0 14px 22px -18px rgba(22,20,46,0.6);
+  cursor: zoom-in; font: inherit;
+  transition: transform 0.25s, box-shadow 0.25s;
+}
+.ar-shot[data-wide] { grid-column: span 2; grid-row: span 2; }
+.ar-shot:hover { transform: translateY(-5px); box-shadow: 0 24px 32px -18px rgba(22,20,46,0.65); }
+.ar-shot img {
+  display: block; width: 100%; height: 100%;
+  object-fit: contain; background: var(--mist); border-radius: 11px;
+}
+/* Only style the gallery caption, not the flip-card elements */
+.ar-shot > span:not(.ar-card-inner) {
+    position: absolute;
+    left: 16px;
+    bottom: 16px;
+    max-width: calc(100% - 32px);
+    padding: 4px 11px;
+    border-radius: 999px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    background: var(--ink);
+    color: #fff;
+    font-family: var(--font-head);
+    font-weight: 700;
+    font-size: 0.68rem;
+    letter-spacing: 0.05em;
+}
+/* ---------- logo ---------- */
+.ar-hero-logo {
+    position: absolute;
+    right: 10%;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 280px;
+    height: 280px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.ar-hero-logo img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    
+}
+.ar-hero-logo a {
+    display: block;
+    width: 100%;
+    height: 100%;
+    cursor: pointer;
+}
+
+.ar-hero-logo a:hover img {
+    transform: scale(1.05);
+    transition: transform 0.3s ease;
+}
+/* ---------- Full-screen viewer ---------- */
+.ar-viewer {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 72px 84px 84px;
+  background: rgba(22,20,46,0.96);
+  cursor: zoom-out;
+}
+
+.ar-viewer img {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  margin: auto;
+  object-fit: contain;
+  object-position: center;
+  border-radius: 12px;
+  cursor: default;
+  box-shadow: 0 30px 60px -20px rgba(0,0,0,0.6);
+}
+.ar-viewer img.flipping {
+  transform: perspective(1200px) rotateY(90deg);
+}
+
+/* VIEWER BUTTONS */
+.ar-viewer-btn {
+  position: absolute;
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  background: #fff;
+  color: var(--ink);
+  border: 1.5px solid #fff;
+  border-radius: 50%;
+  font-size: 1.2rem;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.2s;
+}
+
+.ar-viewer-btn:hover {
+  background: var(--tangerine);
+}
+
+.ar-viewer-close {
+  top: 18px;
+  right: 18px;
+}
+
+.ar-viewer-prev {
+  left: 16px;
+  top: 50%;
+  margin-top: -26px;
+}
+
+.ar-viewer-next {
+  right: 16px;
+  top: 50%;
+  margin-top: -26px;
+}
+
+.ar-viewer-prev:hover { transform: translateX(-3px); }
+.ar-viewer-next:hover { transform: translateX(3px); }
+
+/* Business card hover flip */
+.ar-card-flip {
+    perspective: 1000px;
+}
+
+.ar-card-inner {
+    display: block;
+    position: relative;
+    width: 100%;
+    aspect-ratio: 790 / 470;
+    transform-style: preserve-3d;
+    transition: transform 0.7s ease;
+}
+
+.ar-card-flip:hover .ar-card-inner {
+    transform: rotateY(180deg);
+}
+
+.ar-card-front,
+.ar-card-back {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+}
+
+.ar-card-front {
+    transform: rotateY(0deg);
+}
+
+.ar-card-back {
+    transform: rotateY(180deg);
+}
+
+.ar-card-front img,
+.ar-card-back img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    border-radius: 0;
+    display: block;
+}
+/* ---------- Overview ---------- */
+.ar-overview-head { display: grid; gap: 14px; justify-items: start; margin-bottom: 40px; }
+.ar-overview-head h2 { font-size: clamp(2.4rem, 5.5vw, 4.2rem); }
+.ar-overview-head > p:not(.eyebrow) { max-width: 52ch; font-size: 1.1rem; color: rgba(22,20,46,0.78); }
+
+.ar-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; margin-bottom: 72px; }
+.ar-fact {
+  padding: 20px 24px;
+  background: rgba(255,255,255,0.55);
+  border: 1.5px dashed rgba(22,20,46,0.32); border-radius: 18px;
+}
+.ar-fact .mini-label { margin-bottom: 4px; }
+.ar-fact strong { font-family: var(--font-head); font-size: 1.15rem; letter-spacing: -0.01em; }
+
+.ar-details { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 56px 24px; }
+.ar-card {
+  --tab: #c985dd;
+  position: relative; display: flex; flex-direction: column; gap: 12px;
+  padding: 40px 28px 28px;
+  background: #fff; border-radius: 6px 28px 24px 24px;
+  box-shadow: 0 24px 38px -26px rgba(22,20,46,0.6);
+  transition: transform 0.25s, box-shadow 0.25s;
+}
+.ar-card:nth-child(2) { --tab: #7cc0d2; }
+.ar-card:nth-child(3) { --tab: #b5e07c; }
+.ar-card:hover { transform: translateY(-6px); box-shadow: 0 32px 42px -26px rgba(22,20,46,0.65); }
+.ar-card::after {
+  content: attr(data-n); position: absolute; top: 14px; right: 22px;
+  font-family: var(--font-head); font-weight: 800; font-size: 3.4rem; line-height: 1;
+  color: transparent; -webkit-text-stroke: 1.5px var(--tab); pointer-events: none;
+}
+.ar-card-tab {
+  position: absolute; top: 0; left: 22px; transform: translateY(-100%);
+  padding: 7px 20px 5px; border-radius: 12px 12px 0 0;
+  background: var(--tab); color: var(--ink);
+  font-family: var(--font-head); font-weight: 800; font-size: 0.74rem; letter-spacing: 0.12em;
+}
+.ar-card h3 { font-size: 1.5rem; letter-spacing: -0.02em; margin-top: 18px; }
+.ar-card p { color: var(--ink-soft); font-size: 0.98rem; }
+.ar-card .tags { margin-top: auto; padding-top: 12px; }
+
+/* ---------- Back link ---------- */
+.ar-back {
+  display: flex; width: fit-content; margin: 0 auto 12px;
+  padding: 16px 32px; background: var(--ink); color: #fff; border-radius: 999px;
+  font-family: var(--font-head); font-weight: 700;
+  box-shadow: 0 12px 28px -12px rgba(22,20,46,0.6);
+  transition: transform 0.2s, background 0.2s;
+}
+.ar-back:hover { background: var(--indigo); transform: translateX(-4px); }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 820px) {
+  .ar-grid { grid-template-columns: repeat(2, 1fr); grid-auto-rows: clamp(130px, 32vw, 200px); padding: 12px; gap: 10px; }
+  .ar-viewer { padding: 70px 14px 90px; }
+  .ar-viewer-prev { top: auto; bottom: 18px; left: 18px; margin-top: 0; }
+  .ar-viewer-next { top: auto; bottom: 18px; right: 18px; margin-top: 0; }
+}
+@media (max-width: 480px) {
+  .ar-shot { padding: 4px; border-radius: 12px; }
+  .ar-shot span { left: 10px; bottom: 10px; font-size: 0.6rem; padding: 3px 8px; }
+}
+
+.ar-viewer-flip {
+  top: 18px;
+  font-size: 0.8rem;
+  padding: 10px 18px;
+}
+
+.ar-viewer {
+  padding: 70px 14px 90px;
+}
+@media (max-width: 768px) {
+    .ar-hero-logo {
+        position: relative;
+        top: auto;
+        right: auto;
+        transform: none;
+        width: 160px;
+        height: 160px;
+        margin: 30px auto 0;
+    }
+}
