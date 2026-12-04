@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Video Editing | Nishan Karkada</title>
+    <link rel="stylesheet" href="../../css/skills/video-editing.css">
+</head>
+<body>
+
+<header class="page-header" id="top">
+    <a class="logo" href="../../index.html">Nishan Karkada portfolio<span>.</span></a>
+    <a href="../../index.html#skills" class="back-link">← Back to Portfolio</a>
+</header>
+
+<main>
+    <section class="hero">
+        <p class="eyebrow">MY SKILLS / 02</p>
+        <h1>Visual storytelling<br><span>through editing.</span></h1>
+        <p class="intro">
+            Transforming raw footage into engaging visual experiences
+            through storytelling, pacing, transitions and sound.
+        </p>
+        <a href="#work" class="button">Explore my work ↘</a>
+    </section>
+
+    <section class="section" id="work">
+        <p class="section-label">01 / SELECTED WORK</p>
+        <h2>Video projects<span>.</span></h2>
+        <p class="section-intro">
+            A collection of video editing projects, creative experiments
+            and visual storytelling.
+        </p>
+
+        <div class="video-showcase">
+
+            <div class="main-video">
+                <iframe
+                    id="mainVideo"
+                    src="https://drive.google.com/file/d/1LF7ZiPkZiKbVPgdtpz0-BHtAcCn0bI20/preview"
+                    title="Burgril cut"
+                    allow="autoplay; fullscreen"
+                    allowfullscreen>
+                </iframe>
+            </div>
+
+            <div class="video-info">
+                <p class="now-playing">NOW PLAYING</p>
+                <h3 id="videoTitle">Burgril cut</h3>
+                
+
+                <div class="video-list" role="group" aria-label="Choose a video">
+                    <button class="video-btn active" type="button" data-video="0"
+                            data-src="https://drive.google.com/file/d/1LF7ZiPkZiKbVPgdtpz0-BHtAcCn0bI20/preview"
+                            data-title="Burgril cut" data-ratio="9 / 16" aria-pressed="false"><span>01</span>Burgril cut</button>
+                    
+                    <button class="video-btn" type="button" data-video="1"
+                            data-src="https://drive.google.com/file/d/1OV1-Y1XnfHwVd_NHrtuOCCAlcrZnb1bU/preview"
+                            data-title="Aroha Brand Promotion" data-ratio="9 / 16" aria-pressed="false"><span>02</span>Aroha Brand Promotion</button>
+
+                    <button class="video-btn" type="button" data-video="2"
+                            data-src="https://drive.google.com/file/d/1YpYD2EC5r-UqMohRMVJAP8pA2riwQA1X/preview"
+                            data-title="Burgril creative video edit" data-ratio="9 / 16" aria-pressed="true"><span>03</span>Burgril creative video edit</button>
+                    
+                    <button class="video-btn" type="button" data-video="3"
+                            data-src="https://drive.google.com/file/d/1zy7xiBT4q9RdWusaKYAC1J1MOZ-ft0RI/preview"
+                            data-title="MSDC" data-ratio="9 / 16" aria-pressed="false"><span>04</span>MSDC</button>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <section class="section capabilities">
+        <p class="section-label">02 / CAPABILITIES</p>
+        <h2>What I can do<span>.</span></h2>
+
+        <div class="capability-grid">
+            <div>01   Short-form video editing</div>
+            <div>02   Long-form video editing</div>
+            <div>03   Motion graphics</div>
+            <div>04   Transitions and effects</div>
+            <div>05   Audio and sound design</div>
+            <div>06   Visual storytelling</div>
+        </div>
+    </section>
+
+    <section class="section tools">
+        <p class="section-label">03 / SOFTWARE</p>
+        <h2>Tools of the trade<span>.</span></h2>
+
+        <div class="tool-list">
+            <span>Adobe Premiere Pro</span>
+            <!-- <span>Adobe After Effects</span> -->
+            <span>Adobe Photoshop</span>
+        </div>
+    </section>
+
+</main>
+
+<footer class="footer">
+    <a class="logo" href="../../index.html">Nishan Karkada portfolio<span>.</span></a>
+    <p>Designed &amp; built with curiosity. <span id="year"></span></p>
+    <a href="#top">BACK TO TOP ↑</a>
+</footer>
+
+<script>
+// footer year, video switcher and smooth scroll-reveal (self-contained: no other script needed)
+(function () {
+    var year = document.getElementById('year');
+    if (year) year.textContent = new Date().getFullYear();
+
+    /* ---- video switcher ---- */
+    var showcase = document.querySelector('.video-showcase');
+    var frame = document.getElementById('mainVideo');
+    var title = document.getElementById('videoTitle');
+    var buttons = document.querySelectorAll('.video-btn');
+
+    function applyRatio(ratio) {
+        var parts = ratio.split('/');
+        frame.parentElement.style.aspectRatio = ratio;
+        showcase.classList.toggle('is-landscape', parseFloat(parts[0]) > parseFloat(parts[1]));
+    }
+
+    if (showcase && frame && title && buttons.length) {
+        applyRatio(buttons[0].dataset.ratio || '9 / 16');
+
+        buttons.forEach(function (button) {
+            button.addEventListener('click', function () {
+                frame.src = button.dataset.src;
+                frame.title = button.dataset.title;
+                title.textContent = button.dataset.title;
+                applyRatio(button.dataset.ratio || '9 / 16');
+
+                buttons.forEach(function (b) {
+                    b.classList.toggle('active', b === button);
+                    b.setAttribute('aria-pressed', String(b === button));
+                });
+            });
+        });
+    }
+
+    /* ---- scroll reveal ---- */
+    if (!('IntersectionObserver' in window)) return;      // without it, everything simply stays visible
+
+    var targets = document.querySelectorAll(
+        '.hero, .section, .video-showcase, .capability-grid > div, .tool-list span'
+    );
+
+    targets.forEach(function (el) {
+        el.classList.add('reveal');
+        if (el.matches('.capability-grid > div, .tool-list span')) {
+            var index = Array.prototype.indexOf.call(el.parentElement.children, el);
+            el.style.setProperty('--d', (index % 3) * 90 + 'ms');    // gentle stagger
+        }
+    });
+
+    var observer = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('visible');
+                observer.unobserve(entry.target);
+            }
+        });
+    }, { threshold: 0, rootMargin: '0px 0px -8% 0px' });
+
+    targets.forEach(function (el) { observer.observe(el); });
+})();
+</script>
+</body>
+</html>
