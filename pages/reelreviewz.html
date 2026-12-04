@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="ReelReviewz website project by Nishan Karkada.">
+  <title>ReelReviewz | Nishan Karkada</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../style.css">
+
+  <!-- All ReelReviewz page styles live here, so this one file is all you need to replace -->
+  <style>
+/* ---------- Folder sheets ---------- */
+.rx-page > section { padding-block: clamp(72px, 11vw, 140px); }
+main > .rx-hero    { --sheet: #f9a6c9; --deep: #8a0b52; --e1: #fdb8a8; --e2: #6bb5c9; }
+main > .rx-gallery { --sheet: #b5e07c; --deep: #36600c; --e1: #f252b0; --e2: #fdb8a8; }
+main > .rx-details { --sheet: #a9d8ec; --deep: #17586f; --e1: #a3d56b; --e2: #c985dd; }
+
+.rx-page .eyebrow {
+  background: #fff; color: var(--ink);
+  padding: 6px 16px; border-radius: 6px;
+  box-shadow: 0 2px 0 rgba(22,20,46,0.12);
+}
+.rx-page h1 em, .rx-page h2 em { color: var(--deep); font-style: normal; }
+
+/* ---------- Hero ---------- */
+.rx-hero h1 { font-size: clamp(2.8rem, 7.5vw, 6rem); font-weight: 800; letter-spacing: -0.045em; }
+.rx-hero > p:not(.eyebrow) { max-width: 52ch; margin-top: 24px; font-size: 1.2rem; color: rgba(22,20,46,0.78); }
+
+/* ---------- Gallery heading ---------- */
+.rx-heading { display: grid; gap: 14px; justify-items: start; margin-bottom: 40px; }
+.rx-heading > p:not(.eyebrow) { max-width: 54ch; color: rgba(22,20,46,0.78); }
+
+/* ---------- Divider-style filter tabs ---------- */
+.rx-tabs { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 6px; padding-left: 20px; }
+.rx-tab {
+  --t: #f9a6c9;
+  margin-top: 10px; padding: 10px 24px 9px;
+  background: var(--t); color: var(--ink);
+  border: 0; border-radius: 14px 14px 0 0;
+  font-family: var(--font-head); font-weight: 700; font-size: 0.86rem; letter-spacing: 0.03em;
+  cursor: pointer; transition: margin 0.2s, padding 0.2s, filter 0.2s;
+}
+.rx-tab:nth-child(2) { --t: #c985dd; }
+.rx-tab:nth-child(3) { --t: #fdb8a8; }
+.rx-tab:nth-child(4) { --t: #7cc0d2; }
+.rx-tab:nth-child(5) { --t: #a9d8ec; }
+.rx-tab:hover { filter: brightness(1.06); margin-top: 4px; padding-top: 16px; }
+.rx-tab[aria-pressed="true"] { margin-top: 0; padding: 15px 28px 11px; background: var(--paper); font-weight: 800; }
+
+/* ---------- Screenshot board: exactly 4 x 4 ---------- */
+.rx-grid {
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  grid-auto-rows: clamp(150px, 17vw, 210px); gap: 14px;
+  padding: 18px; background: var(--paper);
+  border-radius: 0 24px 24px 24px;
+  box-shadow: 0 26px 40px -28px rgba(22,20,46,0.6);
+}
+.rx-shot {
+  position: relative; display: block; box-sizing: border-box;
+  width: 100%; height: 100%; margin: 0; padding: 6px;
+  background: #fff; border: 0; border-radius: 16px;
+  box-shadow: 0 14px 22px -18px rgba(22,20,46,0.6);
+  cursor: zoom-in; font: inherit;
+  transition: transform 0.25s, box-shadow 0.25s;
+}
+.rx-shot[data-wide] { grid-column: span 2; }
+.rx-grid:not([data-filter="all"]) .rx-shot[data-wide] { grid-column: auto; }
+.rx-shot[hidden] { display: none; }
+.rx-shot:hover { transform: translateY(-5px); box-shadow: 0 24px 32px -18px rgba(22,20,46,0.65); }
+.rx-shot img {
+  display: block; width: 100%; height: 100%;
+  object-fit: cover; object-position: top;
+  background: var(--mist); border-radius: 11px;
+}
+.rx-shot[data-group="mobile"] img { object-fit: contain; }
+.rx-shot span {
+  position: absolute; left: 16px; bottom: 16px;
+  padding: 4px 11px; border-radius: 999px;
+  background: var(--ink); color: #fff;
+  font-family: var(--font-head); font-weight: 700; font-size: 0.68rem; letter-spacing: 0.05em;
+}
+
+/* ---------- Full-screen viewer ---------- */
+.rx-viewer {
+  position: fixed; inset: 0; z-index: 1000;
+  display: grid; place-items: center; padding: 72px 84px 84px;
+  background: rgba(22,20,46,0.94); cursor: zoom-out;
+}
+.rx-viewer img { max-width: 100%; max-height: 100%; border-radius: 12px; object-fit: contain; cursor: default; box-shadow: 0 30px 60px -20px rgba(0,0,0,0.6); }
+.rx-viewer-btn {
+  position: absolute; width: 52px; height: 52px; padding: 0;
+  display: grid; place-items: center;
+  background: #fff; color: var(--ink);
+  border: 1.5px solid #fff; border-radius: 50%;
+  font-size: 1.2rem; cursor: pointer;
+  transition: background 0.2s, border-color 0.2s, transform 0.2s;
+}
+.rx-viewer-btn:hover { background: var(--tangerine); border-color: var(--tangerine); }
+.rx-viewer-close { top: 18px; right: 18px; }
+.rx-viewer-prev { left: 16px; top: 50%; margin-top: -26px; }
+.rx-viewer-next { right: 16px; top: 50%; margin-top: -26px; }
+.rx-viewer-prev:hover { transform: translateX(-3px); }
+.rx-viewer-next:hover { transform: translateX(3px); }
+.rx-viewer-cap {
+  position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%);
+  margin: 0; padding: 8px 20px; border-radius: 999px;
+  background: #fff; color: var(--ink); white-space: nowrap;
+  font-family: var(--font-head); font-weight: 700; font-size: 0.85rem;
+}
+
+/* ---------- Project overview ---------- */
+.rx-details-head { display: grid; gap: 14px; justify-items: start; margin-bottom: 40px; }
+.rx-details-head h2 { font-size: clamp(2.4rem, 5.5vw, 4.2rem); }
+.rx-details-head > p:not(.eyebrow) { max-width: 52ch; font-size: 1.1rem; color: rgba(22,20,46,0.78); }
+
+.rx-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; margin-bottom: 72px; }
+.rx-fact {
+  padding: 20px 24px;
+  background: rgba(255,255,255,0.55);
+  border: 1.5px dashed rgba(22,20,46,0.32); border-radius: 18px;
+}
+.rx-fact .mini-label { margin-bottom: 4px; }
+.rx-fact strong { font-family: var(--font-head); font-size: 1.15rem; letter-spacing: -0.01em; }
+
+.rx-detail-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 56px 24px; }
+.rx-card {
+  --tab: #f9a6c9;
+  position: relative; display: flex; flex-direction: column; gap: 12px;
+  padding: 40px 28px 28px;
+  background: #fff; border-radius: 6px 28px 24px 24px;
+  box-shadow: 0 24px 38px -26px rgba(22,20,46,0.6);
+  transition: transform 0.25s, box-shadow 0.25s;
+}
+.rx-card:nth-child(2) { --tab: #c985dd; }
+.rx-card:nth-child(3) { --tab: #fdb8a8; }
+.rx-card:hover { transform: translateY(-6px); box-shadow: 0 32px 42px -26px rgba(22,20,46,0.65); }
+.rx-card::after {
+  content: attr(data-n); position: absolute; top: 14px; right: 22px;
+  font-family: var(--font-head); font-weight: 800; font-size: 3.4rem; line-height: 1;
+  color: transparent; -webkit-text-stroke: 1.5px var(--tab); pointer-events: none;
+}
+.rx-card-tab {
+  position: absolute; top: 0; left: 22px; transform: translateY(-100%);
+  padding: 7px 20px 5px; border-radius: 12px 12px 0 0;
+  background: var(--tab); color: var(--ink);
+  font-family: var(--font-head); font-weight: 800; font-size: 0.74rem; letter-spacing: 0.12em;
+}
+.rx-card h3 { font-size: 1.5rem; letter-spacing: -0.02em; margin-top: 18px; }
+.rx-card p { color: var(--ink-soft); font-size: 0.98rem; }
+.rx-card .tags { margin-top: auto; padding-top: 12px; }
+
+/* ---------- Back link ---------- */
+.rx-back {
+  display: flex; width: fit-content; margin: 0 auto 12px;
+  padding: 16px 32px; background: var(--ink); color: #fff; border-radius: 999px;
+  font-family: var(--font-head); font-weight: 700;
+  box-shadow: 0 12px 28px -12px rgba(22,20,46,0.6);
+  transition: transform 0.2s, background 0.2s;
+}
+.rx-back:hover { background: var(--indigo); transform: translateX(-4px); }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 820px) {
+  .rx-grid { grid-template-columns: repeat(2, 1fr); grid-auto-rows: clamp(120px, 30vw, 190px); padding: 12px; gap: 10px; }
+  .rx-viewer { padding: 70px 14px 90px; }
+  .rx-viewer-prev { top: auto; bottom: 18px; left: 18px; margin-top: 0; }
+  .rx-viewer-next { top: auto; bottom: 18px; right: 18px; margin-top: 0; }
+}
+@media (max-width: 480px) {
+  .rx-shot { padding: 4px; border-radius: 12px; }
+  .rx-shot span { left: 10px; bottom: 10px; font-size: 0.6rem; padding: 3px 8px; }
+  .rx-tab { padding: 9px 14px 8px; font-size: 0.78rem; }
+  .rx-tab[aria-pressed="true"] { padding: 13px 16px 10px; }
+}
+  </style>
+</head>
+<body>
+  <div class="page-glow glow-one"></div><div class="page-glow glow-two"></div>
+
+  <header class="site-header" id="top">
+    <a class="logo" href="../index.html">Nishan Karkada portfolio<span>.</span></a>
+    <button class="menu-toggle" aria-label="Toggle navigation" aria-expanded="false"><span></span><span></span></button>
+    <nav class="nav" id="nav">
+      <a href="../index.html#about">About</a>
+      <a href="../index.html#skills">Skills</a>
+      <a href="../index.html#work">Work</a>
+      <a href="../index.html#contact" class="nav-cta">Let's talk <span>↗</span></a>
+    </nav>
+  </header>
+
+  <main class="rx-page">
+
+    <section class="rx-hero">
+      <p class="eyebrow">PERSONAL PROJECT · WEBSITE · SEO</p>
+      <h1>Reel<em>Reviewz.com</em></h1>
+      <p>
+        A personal blogging website exploring content publishing,
+        website design, search visibility and digital experiences.
+      </p>
+    </section>
+
+    <section class="rx-gallery">
+      <div class="rx-heading">
+        <p class="eyebrow">PROJECT GALLERY</p>
+        <h2>Inside the <em>website.</em></h2>
+        <p>A visual walkthrough of the ReelReviewz website.</p>
+      </div>
+
+      <div class="rx-tabs" role="group" aria-label="Filter screenshots">
+        <button class="rx-tab" type="button" data-filter="all" aria-pressed="true">All</button>
+        <button class="rx-tab" type="button" data-filter="homepage" aria-pressed="false">Homepage</button>
+        <button class="rx-tab" type="button" data-filter="article" aria-pressed="false">Article</button>
+        <button class="rx-tab" type="button" data-filter="mobile" aria-pressed="false">Mobile</button>
+        <button class="rx-tab" type="button" data-filter="dashboard" aria-pressed="false">Dashboard</button>
+      </div>
+
+      <div class="rx-grid" data-filter="all">
+        <button class="rx-shot" type="button" data-group="homepage" data-caption="Homepage 1" data-wide>
+          <img src="../images/reelreviewz/homepage.png" alt="ReelReviewz homepage 1" loading="lazy" decoding="async">
+          <span>Homepage 1</span>
+        </button>
+        <button class="rx-shot" type="button" data-group="homepage" data-caption="Homepage 2">
+          <img src="../images/reelreviewz/homepage2.png" alt="ReelReviewz homepage 2" loading="lazy" decoding="async">
+          <span>Homepage 2</span>
+        </button>
+        <button class="rx-shot" type="button" data-group="article" data-caption="Article page 1">
+          <img src="../images/reelreviewz/article.png" alt="ReelReviewz article page 1" loading="lazy" decoding="async">
+          <span>Article page 1</span>
+        </button>
+        <button class="rx-shot" type="button" data-group="article" data-caption="Article page 2">
+          <img src="../images/reelreviewz/article2.png" alt="ReelReviewz article page 2" loading="lazy" decoding="async">
+          <span>Article page 2</span>
+        </button>
+        <button class="rx-shot" type="button" data-group="mobile" data-caption="Mobile 1">
+          <img src="../images/reelreviewz/mobile.jpg" alt="ReelReviewz mobile 1" loading="lazy" decoding="async">
+          <span>Mobile 1</span>
+        </button>
+        <button class="rx-shot" type="button" data-group="mobile" data-caption="Mobile 2">
+          <img src="../images/reelreviewz/mobile2.jpg" alt="ReelReviewz mobile 2" loading="lazy" decoding="async">
+          <span>Mobile 2</span>
+        </button>
+        <button class="rx-shot" type="button" data-group="dashboard" data-caption="Dashboard 1">
+          <img src="../images/reelreviewz/dashboard.png" alt="ReelReviewz dashboard 1" loading="lazy" decoding="async">
+          <span>Dashboard 1</span>
+        </button>
+        <button class="rx-shot" type="button" data-group="dashboard" data-caption="Dashboard 2" data-wide>
+          <img src="../images/reelreviewz/dashboard2.png" alt="ReelReviewz dashboard 2" loading="lazy" decoding="async">
+          <span>Dashboard 2</span>
+        </button>
+        <button class="rx-shot" type="button" data-group="dashboard" data-caption="Dashboard 3">
+          <img src="../images/reelreviewz/dashboard3.png" alt="ReelReviewz dashboard 3" loading="lazy" decoding="async">
+          <span>Dashboard 3</span>
+        </button>
+        <button class="rx-shot" type="button" data-group="dashboard" data-caption="Dashboard 4">
+          <img src="../images/reelreviewz/dashboard4.png" alt="ReelReviewz dashboard 4" loading="lazy" decoding="async">
+          <span>Dashboard 4</span>
+        </button>
+        <button class="rx-shot" type="button" data-group="dashboard" data-caption="Dashboard 5" data-wide>
+          <img src="../images/reelreviewz/dashboard5.png" alt="ReelReviewz dashboard 5" loading="lazy" decoding="async">
+          <span>Dashboard 5</span>
+        </button>
+        <button class="rx-shot" type="button" data-group="dashboard" data-caption="Dashboard 6">
+          <img src="../images/reelreviewz/dashboard6.png" alt="ReelReviewz dashboard 6" loading="lazy" decoding="async">
+          <span>Dashboard 6</span>
+        </button>
+        <button class="rx-shot" type="button" data-group="dashboard" data-caption="Dashboard 7">
+          <img src="../images/reelreviewz/dashboard7.png" alt="ReelReviewz dashboard 7" loading="lazy" decoding="async">
+          <span>Dashboard 7</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="rx-details">
+      <div class="rx-details-head">
+        <p class="eyebrow">PROJECT OVERVIEW</p>
+        <h2>What went <em>into it?</em></h2>
+        <p>A personal website built to practise the full loop: publish, structure, get found and learn from how it performs.</p>
+      </div>
+
+      <div class="rx-facts">
+        <div class="rx-fact"><span class="mini-label">TYPE</span><strong>Personal project</strong></div>
+        <div class="rx-fact"><span class="mini-label">FOCUS</span><strong>SEO &amp; content</strong></div>
+        <div class="rx-fact"><span class="mini-label">FORMAT</span><strong>Blogging website</strong></div>
+        <div class="rx-fact"><span class="mini-label">SHOWN HERE</span><strong>13 screenshots · 4 views</strong></div>
+      </div>
+
+      <div class="rx-detail-grid">
+        <article class="rx-card" data-n="01">
+          <span class="rx-card-tab">CONTENT</span>
+          <h3>Content &amp; SEO</h3>
+          <p>Content organisation, search-focused publishing and website discoverability.</p>
+          <div class="tags"><span>Publishing</span><span>Discoverability</span></div>
+        </article>
+        <article class="rx-card" data-n="02">
+          <span class="rx-card-tab">EXPERIENCE</span>
+          <h3>Website Experience</h3>
+          <p>Exploring page structure, navigation and how visitors interact with content.</p>
+          <div class="tags"><span>Structure</span><span>Navigation</span></div>
+        </article>
+        <article class="rx-card" data-n="03">
+          <span class="rx-card-tab">EXECUTION</span>
+          <h3>Learning &amp; Execution</h3>
+          <p>Hands-on experience managing and developing a personal website project.</p>
+          <div class="tags"><span>Hands-on</span><span>Ownership</span></div>
+        </article>
+      </div>
+    </section>
+
+    <a class="rx-back" href="../index.html#work">← Back to portfolio</a>
+
+  </main>
+
+  <footer class="footer section-wrap">
+    <a class="logo" href="../index.html">Nishan Karkada portfolio<span>.</span></a>
+    <p>Designed &amp; built with curiosity. <span id="year"></span></p><a href="#top">BACK TO TOP ↑</a>
+  </footer>
+
+  <script>
+// Gallery: divider tabs (filter) + full-screen viewer with arrows
+(function () {
+    const grid = document.querySelector('.rx-grid');
+    if (!grid) return;
+
+    const shots = Array.from(grid.querySelectorAll('.rx-shot'));
+    const tabs = document.querySelectorAll('.rx-tab');
+
+    let viewer = null;
+    let list = [];
+    let current = 0;
+    let lastFocus = null;
+
+    tabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+            const group = tab.dataset.filter;
+            grid.dataset.filter = group;
+            tabs.forEach((t) => t.setAttribute('aria-pressed', String(t === tab)));
+            shots.forEach((shot) => {
+                shot.hidden = group !== 'all' && shot.dataset.group !== group;
+            });
+        });
+    });
+
+    function render() {
+        const shot = list[current];
+        const thumb = shot.querySelector('img');
+        viewer.image.src = thumb.currentSrc || thumb.src;
+        viewer.image.alt = thumb.alt;
+        viewer.caption.textContent = shot.dataset.caption + '  ·  ' + (current + 1) + ' / ' + list.length;
+    }
+
+    function step(direction) {
+        current = (current + direction + list.length) % list.length;
+        render();
+    }
+
+    function close() {
+        if (!viewer) return;
+        viewer.root.remove();
+        viewer = null;
+        document.body.style.overflow = '';
+        if (lastFocus) lastFocus.focus();
+    }
+
+    function open(shot) {
+        list = shots.filter((s) => !s.hidden);
+        current = list.indexOf(shot);
+        lastFocus = document.activeElement;
+
+        const root = document.createElement('div');
+        root.className = 'rx-viewer';
+        root.setAttribute('role', 'dialog');
+        root.setAttribute('aria-modal', 'true');
+        root.setAttribute('aria-label', 'Screenshot viewer');
+        root.innerHTML =
+            '<button class="rx-viewer-btn rx-viewer-close" type="button" aria-label="Close viewer">✕</button>' +
+            '<button class="rx-viewer-btn rx-viewer-prev" type="button" aria-label="Previous screenshot">←</button>' +
+            '<img alt="">' +
+            '<button class="rx-viewer-btn rx-viewer-next" type="button" aria-label="Next screenshot">→</button>' +
+            '<p class="rx-viewer-cap"></p>';
+
+        viewer = { root, image: root.querySelector('img'), caption: root.querySelector('.rx-viewer-cap') };
+
+        root.querySelector('.rx-viewer-close').addEventListener('click', close);
+        root.querySelector('.rx-viewer-prev').addEventListener('click', (e) => { e.stopPropagation(); step(-1); });
+        root.querySelector('.rx-viewer-next').addEventListener('click', (e) => { e.stopPropagation(); step(1); });
+        root.addEventListener('click', (e) => { if (e.target === root) close(); });
+
+        let startX = 0;
+        viewer.image.addEventListener('touchstart', (e) => { startX = e.touches[0].clientX; }, { passive: true });
+        viewer.image.addEventListener('touchend', (e) => {
+            const dx = e.changedTouches[0].clientX - startX;
+            if (Math.abs(dx) > 50) step(dx < 0 ? 1 : -1);
+        });
+
+        document.body.appendChild(root);
+        document.body.style.overflow = 'hidden';
+        render();
+        root.querySelector('.rx-viewer-close').focus();
+    }
+
+    shots.forEach((shot) => shot.addEventListener('click', () => open(shot)));
+
+    document.addEventListener('keydown', (event) => {
+        if (!viewer) return;
+        if (event.key === 'Escape') close();
+        if (event.key === 'ArrowLeft') step(-1);
+        if (event.key === 'ArrowRight') step(1);
+    });
+})();
+  </script>
+  <!-- menu, footer year and scroll reveal -->
+  <script src="../script.js"></script>
+</body>
+</html>
